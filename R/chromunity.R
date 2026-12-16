@@ -725,7 +725,7 @@ fit = function(annotated.binsets, nb = TRUE, return.model = TRUE, verbose = TRUE
   ## fmstring = paste0(fmstring, " + ", "offset(log(width))")
   fm = formula(fmstring)
   ##
-  model = tryCatch(glm.nb(formula = fm, data = annotated.binsets, control = glm.control(maxit = maxit)), error = function(e) NULL)
+  model = tryCatch(MASS::glm.nb(formula = fm, data = annotated.binsets, control = glm.control(maxit = maxit)), error = function(e) NULL)
 
   return(list(model = model, covariates = covariates))
 }
@@ -2601,7 +2601,7 @@ glm.nb.fh = function (formula, data, weights, subset, na.action, start = NULL,
     link <- substitute(link)
     fam0 <- if (missing(init.theta))
                 do.call("poisson", list(link = link))
-            else do.call("negative.binomial", list(theta = init.theta,
+            else do.call(MASS::negative.binomial, list(theta = init.theta,
                                                    link = link))
     mf <- Call <- match.call()
     m <- match(c("formula", "data", "subset", "weights", "na.action",
@@ -2647,7 +2647,7 @@ glm.nb.fh = function (formula, data, weights, subset, na.action, start = NULL,
     mu <- fit$fitted.values
     if (is.null(theta))
     {
-        th <- as.vector(theta.ml(Y, mu, sum(w), w, limit = control$maxit,
+        th <- as.vector(MASS::theta.ml(Y, mu, sum(w), w, limit = control$maxit,
                                  trace = control$trace > 2))
     }
     else
@@ -2662,7 +2662,7 @@ glm.nb.fh = function (formula, data, weights, subset, na.action, start = NULL,
     if (control$trace > 1)
         message(gettextf("Initial value for 'theta': %f", signif(th)),
                 domain = NA)
-    fam <- do.call("negative.binomial", list(theta = th[1], link = link))
+    fam <- do.call(MASS::negative.binomial, list(theta = th[1], link = link))
     iter <- 0
     d1 <- sqrt(2 * max(1, fit$df.residual))
     d2 <- del <- 1
@@ -2682,14 +2682,14 @@ glm.nb.fh = function (formula, data, weights, subset, na.action, start = NULL,
         t0 <- th
         if (is.null(theta))
         {
-            th <- theta.ml(Y, mu, sum(w), w, limit = control$maxit,
+            th <- MASS::theta.ml(Y, mu, sum(w), w, limit = control$maxit,
                            trace = control$trace > 2)
         } else
         {
             th = theta
         }
 
-        fam <- do.call("negative.binomial", list(theta = th[1],  ## we don't need all the thetas here if theta is vectorized
+        fam <- do.call(MASS::negative.binomial, list(theta = th[1],  ## we don't need all the thetas here if theta is vectorized
                                                  link = link))
 
         mu <- fit$fitted.values
