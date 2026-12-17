@@ -1291,8 +1291,10 @@ sliding_window_chromunity = function(concatemers, resolution = 5e4, region = si2
   ## maybe NA need to be removed
   concatemers = concatemers %Q% (!is.na(binid))
 
-  if (!is.null(subsample.frac)){
-      take_sub_sample = TRUE
+  if (take_sub_sample){
+      if (is.null(subsample.frac)) {
+          stop("take_sub_sample = TRUE requires a non-NULL subsample.frac")
+      }
       if (verbose) cmessage('Taking sub-sample with fraction ', subsample.frac)
   }
 
@@ -1405,7 +1407,7 @@ concatemer_chromunity_sliding <- function (concatemers, k.knn = 10, k.min = 1, t
         tot.num = nrow(mat2[rowSums(mat2[, -1]) > 1, ])
         if (verbose) cmessage(paste0("Total number of rows are: ", tot.num))
         if (verbose) cmessage("taking a subsample")
-        number.to.subsample = pmax(round(tot.num * frac), 1000)
+        number.to.subsample = min(pmax(round(tot.num * frac), 1000), tot.num)
         if (verbose) cmessage(paste0("Number sampled: ", number.to.subsample))
         set.seed(seed.n)
         gt = mat2[rowSums(mat2[, -1]) > 1, ][sample(.N, number.to.subsample), 
