@@ -19,7 +19,7 @@
 #' @importFrom magrittr %>%
 #' @import GenomicRanges
 #' @import gUtils
-#' @importFrom igraph graph.adjacency
+#' @importFrom igraph graph_from_adjacency_matrix
 #' @importFrom igraph cluster_louvain
 #' @importFrom igraph cluster_fast_greedy
 #' @importFrom BiocGenerics t
@@ -1185,7 +1185,7 @@ concatemer_communities = function (concatemers, k.knn = 25, k.min = 5,
   A[cbind(1:nrow(A), 1:nrow(A))] = 0
 #  A <- as(A, "sparseMatrix")
   A = A + t(A)
-  G = graph.adjacency(A, weighted = TRUE, mode = "undirected")
+  G = graph_from_adjacency_matrix(A, weighted = TRUE, mode = "undirected")
 
   ## browser()
 
@@ -1450,7 +1450,7 @@ concatemer_chromunity_sliding <- function (concatemers, k.knn = 10, k.min = 1, t
     A <- as(A, "matrix")
     A <- as(A, "sparseMatrix")
     A = A + t(A)
-    G = graph.adjacency(A, weighted = TRUE, mode = "undirected")
+    G = graph_from_adjacency_matrix(A, weighted = TRUE, mode = "undirected")
     cl.l = cluster_fast_greedy(G)
     cl = cl.l$membership
     if (verbose) cmessage("Communities made")
@@ -2933,7 +2933,7 @@ gr.peaks = function(gr, field = 'score',
         tmp.peak.gr = gr[gr.in(gr, tmp.peak)]
         ov = gr.findoverlaps(tmp.peak, tmp.peak.gr)
         ed = rbind(ov$query.id, ov$subject.id+length(tmp.peak))[1:(length(ov)*2)]
-        cl = igraph::clusters(igraph::graph(ed), 'weak')$membership
+        cl = igraph::components(igraph::make_graph(ed), 'weak')$membership
         tmp = tmp.peak[cl[1:length(tmp.peak)] %in% cl[1]]
         peak = GRanges(seqnames(tmp)[1], IRanges(min(start(tmp)), max(end(tmp))))
         values(peak)[, field] = values(tmp.peak)[, field][1]
@@ -3148,7 +3148,7 @@ gr.peaks = function(gr, field = 'score',
 ##     A <- as(A, "matrix")
 ##     A <- as(A, "sparseMatrix")
 ##     A = A + t(A)
-##     G = graph.adjacency(A, weighted = TRUE, mode = 'undirected')
+##     G = graph_from_adjacency_matrix(A, weighted = TRUE, mode = 'undirected')
 ##     cl.l = cluster_fast_greedy(G)
 ##     cl = cl.l$membership
 ##     message("Communities made")
@@ -3447,7 +3447,7 @@ gr.peaks = function(gr, field = 'score',
 ##   A <- as(A, "matrix")
 ##   A <- as(A, "sparseMatrix")
 ##   A = A + t(A)
-##   G = graph.adjacency(A, weighted = TRUE, mode = "undirected")
+##   G = graph_from_adjacency_matrix(A, weighted = TRUE, mode = "undirected")
 ##   cl.l = cluster_fast_greedy(G)
 ##   cl = cl.l$membership
 ##   if (verbose) cmessage("Communities made")
