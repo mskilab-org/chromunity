@@ -1477,15 +1477,30 @@ concatemer_chromunity_sliding <- function (concatemers, k.knn = 10, k.min = 1, t
 #' @return GRanges of simulated binsets
 #' @export
 
-sliding_window_background = function(chromosome, binsets, seed = 145, n = 1000, resolution = 5e4, num.cores = 10, genome.to.use = "BSgenome.Hsapiens.UCSC.hg38::Hsapiens", region=si2gr(binsets)){
+sliding_window_background = function(chromosome, binsets, seed = 145, n = 1000, resolution = 5e4, num.cores = 10, genome.to.use = "BSgenome.Hsapiens.UCSC.hg38::Hsapiens", region=NULL){
     set.seed(seed)
     this.final.dt = data.table()
-    chr.int = .chr2str(chromosome)
-    if(is.null(genome.to.use)) {
-        upper.bound = gr2dt(region)$end
-    } else {
-        upper.bound = hg_seqlengths(genome = genome.to.use)[chr.int]
+    if (is.null(region)) {
+        ## range(binsets) is defined even when binsets (eg on a non-standard genome)
+        ## carry no seqlengths in their seqinfo, unlike si2gr(binsets) which is zero width
+        region = range(binsets)
     }
+    if(is.null(genome.to.use)) {
+        upper.bound = max(gr2dt(region)$end)
+    } else {
+        sl = if (is(genome.to.use, "BSgenome") || is(genome.to.use, "Seqinfo")) seqlengths(genome.to.use) else hg_seqlengths(genome = genome.to.use)
+        ## match the chromosome by name so non-standard genomes work, falling back to the
+        ## historical human index (chr1 -> 1, chrX -> 23, chrY -> 24) when names differ
+        if (chromosome %in% names(sl)) {
+            upper.bound = sl[[chromosome]]
+        } else {
+            chr.int = suppressWarnings(.chr2str(chromosome))
+            upper.bound = if (!is.na(chr.int) && chr.int >= 1 && chr.int <= length(sl)) sl[[chr.int]] else NA_integer_
+        }
+        if (is.na(upper.bound))
+            stop(sprintf("Chromosome %s not found in seqlengths of %s; pass genome.to.use = NULL and region to sample a non-standard genome", chromosome, genome.to.use))
+    }
+    chr.gr = if (is.null(genome.to.use)) NULL else si2gr(structure(upper.bound, names = chromosome))
 #### get the relevant distributions
 
     dist.pdf.dt = extract_dw(binsets, num.cores = num.cores)
@@ -1510,7 +1525,7 @@ sliding_window_background = function(chromosome, binsets, seed = 145, n = 1000, 
                 for (j in 1:this.card){
                     if (j == 1){
                         if (!is.null(genome.to.use)) {
-                            anchor.pt = start(gr.sample(hg_seqlengths(genome = genome.to.use)[chr.int], 1, wid = 1))
+                            anchor.pt = start(gr.sample(chr.gr, 1, wid = 1))
                         } else {
                             anchor.pt = start(gr.sample(region, 1, wid = 1))
                         }
